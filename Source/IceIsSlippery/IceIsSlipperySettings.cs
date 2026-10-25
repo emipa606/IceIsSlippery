@@ -16,7 +16,7 @@ internal class IceIsSlipperySettings : ModSettings
     public bool Mechanoids;
     public bool Neutrals = true;
     public float RiskOfFalling = 0.0005f;
-    public bool Skating = true;
+    private bool Skating = true;
 
     /// <summary>
     ///     Saving and loading the values

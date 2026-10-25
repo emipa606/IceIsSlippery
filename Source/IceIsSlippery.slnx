@@ -3,4 +3,23 @@
     <BuildType Name="Release" />
   </Configurations>
   <Project Path="IceIsSlippery/IceIsSlippery.csproj" />
+  <Folder Name="/.github/">
+    <File Path="../.github/copilot-instructions.md" />
+  </Folder>
+  <Folder Name="/XML/Languages/English/Keyed/">
+    <File Path="../Languages/English/Keyed/Text.xml" />
+  </Folder>
+  <Folder Name="/XML/1.7/Patches/">
+    <File Path="../1.7/Patches/NaturesPrettySweet.xml" />
+    <File Path="../1.7/Patches/Permafrost.xml" />
+    <File Path="../1.7/Patches/RimMedival.xml" />
+    <File Path="../1.7/Patches/StonesAndTerrains.xml" />
+    <File Path="../1.7/Patches/WaterFreezes.xml" />
+  </Folder>
+  <Folder Name="/XML/1.7/Defs/">
+    <File Path="../1.7/Defs/HediffOnIce.xml" />
+  </Folder>
+  <Folder Name="/XML/About/">
+    <File Path="../About/about.xml" />
+  </Folder>
 </Solution>

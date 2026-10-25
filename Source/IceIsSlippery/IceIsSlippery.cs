@@ -20,12 +20,10 @@ public static class IceIsSlippery
 
     static IceIsSlippery()
     {
-        foreach (var terrainDef in DefDatabase<TerrainDef>.AllDefsListForReading)
+        foreach (var terrainDef in DefDatabase<TerrainDef>.AllDefsListForReading.Where(terrainDef =>
+                     terrainDef.HasModExtension<SlipperyTerrain_ModExtension>()))
         {
-            if (terrainDef.HasModExtension<SlipperyTerrain_ModExtension>())
-            {
-                iceTerrainDefs.Add(terrainDef);
-            }
+            iceTerrainDefs.Add(terrainDef);
         }
 
         giddyUpLoaded = DefDatabase<JobDef>.GetNamedSilentFail("Mounted") != null;
@@ -62,81 +60,84 @@ public static class IceIsSlippery
         return iceTerrainDefs.Contains(terrain);
     }
 
-    public static bool CanHaveHediff(this Pawn pawn)
+    extension(Pawn pawn)
     {
-        if (!pawn.Spawned)
+        public bool CanHaveHediff()
         {
-            return false;
-        }
-
-        if (pawn.Dead)
-        {
-            return false;
-        }
-
-        if (giddyUpLoaded && (bool)isMountedMethod.Invoke(null, [pawn]))
-        {
-            var localPawn = pawn;
-            var possibleMount = (Pawn)pawn.Position.GetThingList(pawn.Map).FirstOrDefault(thing =>
-                thing is Pawn riderPawn && riderPawn != localPawn && riderPawn.CurJobDef.defName == "Mounted");
-            if (possibleMount != null)
+            if (!pawn.Spawned)
             {
-                pawn = possibleMount;
+                return false;
             }
+
+            if (pawn.Dead)
+            {
+                return false;
+            }
+
+            if (giddyUpLoaded && (bool)(isMountedMethod.Invoke(null, [pawn]) ?? false))
+            {
+                var localPawn = pawn;
+                var possibleMount = (Pawn)pawn.Position.GetThingList(pawn.Map).FirstOrDefault(thing =>
+                    thing is Pawn riderPawn && riderPawn != localPawn && riderPawn.CurJobDef.defName == "Mounted");
+                if (possibleMount != null)
+                {
+                    pawn = possibleMount;
+                }
+            }
+
+            if (!IceIsSlipperyMod.Instance.Settings.Humanoids && pawn.RaceProps.Humanlike)
+            {
+                return false;
+            }
+
+            if (!IceIsSlipperyMod.Instance.Settings.Animals && pawn.RaceProps.Animal)
+            {
+                return false;
+            }
+
+            if (!IceIsSlipperyMod.Instance.Settings.Mechanoids && pawn.RaceProps.IsMechanoid)
+            {
+                return false;
+            }
+
+            if (!IceIsSlipperyMod.Instance.Settings.Entities && pawn.RaceProps.IsAnomalyEntity)
+            {
+                return false;
+            }
+
+            if (!IceIsSlipperyMod.Instance.Settings.Colonists && pawn.Faction == Faction.OfPlayer)
+            {
+                return false;
+            }
+
+            if (!IceIsSlipperyMod.Instance.Settings.Neutrals && pawn.Faction != Faction.OfPlayer &&
+                !pawn.HostileTo(Faction.OfPlayer))
+            {
+                return false;
+            }
+
+            return IceIsSlipperyMod.Instance.Settings.Enemies || !pawn.HostileTo(Faction.OfPlayer);
         }
 
-        if (!IceIsSlipperyMod.Instance.Settings.Humanoids && pawn.RaceProps.Humanlike)
+        public void VerifyHediff(bool shouldHave)
         {
-            return false;
-        }
+            if (shouldHave)
+            {
+                if (pawn.health.hediffSet.HasHediff(SlipperyDefOf.Hediff_OnIce))
+                {
+                    return;
+                }
 
-        if (!IceIsSlipperyMod.Instance.Settings.Animals && pawn.RaceProps.Animal)
-        {
-            return false;
-        }
+                pawn.health.AddHediff(SlipperyDefOf.Hediff_OnIce);
+                return;
+            }
 
-        if (!IceIsSlipperyMod.Instance.Settings.Mechanoids && pawn.RaceProps.IsMechanoid)
-        {
-            return false;
-        }
-
-        if (!IceIsSlipperyMod.Instance.Settings.Entities && pawn.RaceProps.IsAnomalyEntity)
-        {
-            return false;
-        }
-
-        if (!IceIsSlipperyMod.Instance.Settings.Colonists && pawn.Faction == Faction.OfPlayer)
-        {
-            return false;
-        }
-
-        if (!IceIsSlipperyMod.Instance.Settings.Neutrals && pawn.Faction != Faction.OfPlayer &&
-            !pawn.HostileTo(Faction.OfPlayer))
-        {
-            return false;
-        }
-
-        return IceIsSlipperyMod.Instance.Settings.Enemies || !pawn.HostileTo(Faction.OfPlayer);
-    }
-
-    public static void VerifyHediff(this Pawn pawn, bool shouldHave)
-    {
-        if (shouldHave)
-        {
-            if (pawn.health.hediffSet.HasHediff(SlipperyDefOf.Hediff_OnIce))
+            if (!pawn.health.hediffSet.HasHediff(SlipperyDefOf.Hediff_OnIce))
             {
                 return;
             }
 
-            pawn.health.AddHediff(SlipperyDefOf.Hediff_OnIce);
-            return;
+            pawn.health.RemoveHediff(pawn.health.hediffSet.GetFirstHediffOfDef(SlipperyDefOf.Hediff_OnIce));
         }
-
-        if (!pawn.health.hediffSet.HasHediff(SlipperyDefOf.Hediff_OnIce))
-        {
-            return;
-        }
-
-        pawn.health.RemoveHediff(pawn.health.hediffSet.GetFirstHediffOfDef(SlipperyDefOf.Hediff_OnIce));
     }
 }
