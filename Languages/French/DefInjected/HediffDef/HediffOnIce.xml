@@ -1,9 +1,9 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <!-- EN: slippery surface -->
   <Hediff_OnIce.label>surface glissante</Hediff_OnIce.label>
   <!-- EN: Trying to keep balance on the slippery surface -->
-  <Hediff_OnIce.description>Essaie de garder l'équilibre sur une surface glissante</Hediff_OnIce.description>
+  <Hediff_OnIce.description>Tente de garder l'équilibre sur une surface glissante.</Hediff_OnIce.description>
   <!-- EN: keeping balance -->
   <Hediff_OnIce.stages.keeping_balance.label>garde l'équilibre</Hediff_OnIce.stages.keeping_balance.label>
   <!-- EN: getting balance -->
@@ -11,5 +11,5 @@
   <!-- EN: getting up -->
   <Hediff_OnIce.stages.getting_up.label>se relève</Hediff_OnIce.stages.getting_up.label>
   <!-- EN: fell over -->
-  <Hediff_OnIce.stages.fell_over.label>a chuté</Hediff_OnIce.stages.fell_over.label>
+  <Hediff_OnIce.stages.fell_over.label>tombé</Hediff_OnIce.stages.fell_over.label>
 </LanguageData>
